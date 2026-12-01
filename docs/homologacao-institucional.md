@@ -42,3 +42,9 @@ Não houve sessão autenticada, teste físico, envio de e-mail, migração de da
 - Indicadores reais de agendas diárias, docentes com lançamentos, roteiros, comunicados, e-mail, caixa editorial e reprografia; sem tabelas novas. Relatório imprimível.
 - Critérios: agenda por data da aula; roteiros/comunicados por atualização; distribuição por agendamento; reprografia por liberação, com cópias acumuladas até o momento. Estados atuais, não históricos; disciplinas sem lançamento não computadas. Lista de docentes limitada a 200, com total integral.
 - Consulta executada com instituição fictícia, sem dados pessoais ou alterações. Validação autenticada, dados não vazios, isolamento entre instituições e impressão ainda pendentes.
+
+### Central de notificações e pendências
+- Tarefas calculadas em tempo real, sem duplicar dados: prazos de roteiros, rascunhos/devoluções da agenda diária, revisão, impressão e documentos recebidos não lidos. Não infere prazos inexistentes.
+- Professor: próprios lançamentos e disciplinas; gestão: pendências institucionais; técnico: apenas impressão. Notificações existentes são individuais, com marcação de leitura. A central não altera o agendamento de lembretes nem ativa e-mails.
+- Links levam à instituição e ao registro quando presente nas listas dos módulos; registros fora das listas limitadas ou indisponíveis recebem aviso. Tarefas limitadas a 200, totais integrais; notificações recentes limitadas a 100.
+- Consulta SQL testada com instituição fictícia (zero registros), sem alterações. Homologação com dados não vazios, sessões autenticadas, links, permissões e deploy ainda pendentes.
