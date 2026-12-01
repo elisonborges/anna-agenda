@@ -24,10 +24,15 @@ Usar escola fictícia, duas turmas, dois docentes, coordenação e perfis distin
 | Roteiros, comunicados e distribuição | Fluxos institucionais e permissões corretos | Pendente |
 
 ## Limites
-Não houve sessão autenticada, teste físico, envio de e-mail, migração de dados ou validação de IA. Verificar implantação Cloudflare antes do teste. O perfil exclusivo de reprografia ainda não está implementado. O PDF autônomo A4 foi implementado no navegador; sua homologação visual e autenticada permanece pendente.
+Não houve sessão autenticada, teste físico, envio de e-mail, migração de dados ou validação de IA. Verificar implantação Cloudflare antes do teste. O perfil exclusivo de reprografia foi implementado utilizando o papel central technician, limitado à fila da Agenda. Homologação autenticada e implantação do Worker permanecem pendentes. O PDF autônomo A4 foi implementado no navegador; sua homologação visual e autenticada permanece pendente.
 
 ## PDF A4 autônomo
 - Exportação local da compilação conferida, de snapshots liberados (individual ou lote) e da caixa editorial autenticada; não usa servidor, CDN ou serviço pago.
 - Preserva a impressão anterior. O download não altera a fila, o histórico ou a quantidade de cópias confirmadas.
 - Fonte PDF padrão com codificação WinAnsi para português; para caracteres fora desse conjunto, a interface orienta usar a impressão original, sem substituição silenciosa.
 - Verificações de estrutura realizadas com dados sintéticos: três tipos de documento, acentos, conteúdo extenso, múltiplas páginas e offsets xref; visualização em leitor PDF, download no navegador e impressão física ainda pendentes.
+
+### Perfil Reprografia
+- Permissão individual Agenda e vínculo técnico ativo na instituição; não altera papéis de outros módulos. Nenhum vínculo técnico com Agenda liberada foi encontrado antes da alteração.
+- Servidor: GET/PATCH apenas em print-jobs, POST de liberação e demais rotas pedagógicas negados ao técnico; instituição verificada antes da consulta. Coordenação mantém permissões existentes.
+- Validar com contas de teste: técnico autorizado, técnico revogado, professor, coordenador, tentativa de troca de instituição, download e registro incremental de cópias. Não homologado com contas reais.

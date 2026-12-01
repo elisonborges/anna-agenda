@@ -64,6 +64,7 @@ async function centralAccess(){
  if(!a.ok)return false;
  const access=await a.json();if(!access.authorized)return false;
  if(access.is_master||access.institutions?.some(i=>['institution_admin','coordinator','coordenacao','coordenador','manager'].includes(i.role))){location.assign('administracao/');return true}
+ if(access.institutions?.some(i=>i.role==='technician')&&!access.institutions?.some(i=>i.role==='teacher')){location.assign('reprografia/');return true}
  location.assign('roteiros-estudos/institucional.html');return true;
 }
 if(!new URLSearchParams(location.search).has('next'))centralAccess().catch(()=>{});
