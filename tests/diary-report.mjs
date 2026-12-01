@@ -13,5 +13,5 @@ const noPlan=buildDiaryReport(diary,{...calendar,plan:{configured:false}},r.peri
 mkdirSync("test-output",{recursive:true});writeFileSync("test-output/diario.pdf",diaryPdf(r));writeFileSync("test-output/diario.docx",diaryDocx(r));writeFileSync("test-output/diario.xlsx",diaryXlsx(r));
 const long={...r,entries:Array.from({length:366},(_,i)=>({date:"2028-02-01",lessons:1,content:"Conteúdo detalhado ".repeat(45)+i,changed:false}))};writeFileSync("test-output/longo.pdf",diaryPdf(long));
 assert.throws(()=>diaryPdf({...r,entries:[{date:"2028-02-01",lessons:1,content:"🧪"}]}));
-for(const path of ["diario-relatorios/index.html","diario-classe/index.html"]){const html=readFileSync(path,"utf8"),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];assert.ok(script);writeFileSync("test-output/"+path.split("/")[0]+".mjs",script)}
+for(const path of ["diario-relatorios/index.html","diario-classe/index.html","diario-replicar/index.html"]){const html=readFileSync(path,"utf8"),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];assert.ok(script);writeFileSync("test-output/"+path.split("/")[0]+".mjs",script)}
 console.log("Relatórios e exportações gerados; filtros, integridade e proteção de rascunhos aprovados.");
