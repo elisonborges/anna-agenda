@@ -1,0 +1,35 @@
+# AnnA Diário de Classe — P0 — a partir de 2027
+
+## Escopo
+Módulo da AnnA Agenda. Reutiliza as atribuições e os lançamentos existentes em `agenda_daily_entries`. Cada data e atribuição possui um registro de origem; o professor confirma explicitamente o conteúdo ministrado e a quantidade real de aulas (1 a 20 por data). O conteúdo sugerido aproveita conteúdo trabalhado e atividade em classe; não incorpora dever de casa automaticamente. Não utiliza IA, frequência, notas ou dados individuais de alunos.
+
+A confirmação é independente da aprovação editorial, pode ser corrigida pelo docente responsável, mantém histórico e sinaliza alterações posteriores na origem. A gestão consulta os registros confirmados e as datas pendentes, sem confirmar em nome de terceiros. Rascunhos de outros professores não são expostos no diário. Confirmações de datas futuras e de 2026 ou anteriores são bloqueadas no servidor. Atribuições inativas ficam disponíveis para consulta, mas não para confirmação.
+
+O painel lista datas existentes e totaliza aulas confirmadas. Ainda não identifica dias letivos sem agenda, nem certifica carga horária, frequência ou o diário oficial.
+
+## Implantação
+Branches `feature/agenda-diario-classe-2027` em anna-agenda e anna-one. Não mesclar ou executar migração sem autorização de publicação. Primeiro validar o schema e testes em PostgreSQL descartável; após aprovação, aplicar `worker-auditoria/migrations/agenda-class-diary.sql` no banco central, publicar Worker e somente depois disponibilizar frontend. RLS habilitado nas duas novas tabelas pela migração. Não há migração retrospectiva nem serviço pago.
+
+## Critérios de homologação
+- Docente: pré-preenchimento, quantidade real, confirmação explícita, revisão e histórico; impedir data futura/ano anterior a 2027.
+- Gestão: consulta por ano/turma/atribuição; sem alteração em nome do docente.
+- Isolamento institucional e de autoria; reprografia sem acesso ao diário.
+- Confirmar que mudança na Agenda não sobrescreve confirmação anterior.
+- Navegação no celular e desktop; testes autenticados e banco descartável antes de produção.
+
+## Próximos incrementos
+P1: complementação/importação de registros a partir de 2027 e recuperação de lacunas, sempre com confirmação.
+P2: calendário letivo, grade de horários, dias sem lançamento, reposições, carga horária prevista.
+P3: diário anual e por período, exportação PDF A4, Word, Excel e modelos institucionais; fechamento formal em incremento posterior.
+P4: replicação supervisionada entre turmas.
+P5: conferência, pendências, fechamento e reabertura auditada.
+P6: planejamento e habilidades curriculares.
+P7: IA opcional para organizar textos, sem inventar aulas.
+P8: integração autorizada com sistemas externos.
+
+## P1 — Complementação e importação
+- Lançamento manual de aula efetivamente realizada, ou CSV UTF-8 separado por ponto e vírgula (cabeçalho `data;aulas;conteudo`), com modelo baixável e conferência antes de gravar.
+- Lotes de 1 a 100 datas distintas, do ano selecionado a partir de 2027, não futuras; quantidade inteira de 1 a 20 aulas por data; conteúdo obrigatório, até 12.000 caracteres por linha. Arquivo até 2 MB.
+- Somente a atribuição ativa do docente autenticado pode receber importação. A mesma transação cria um rascunho na Agenda, confirmação no diário e registros de auditoria. Não envia à revisão, não dispara e-mails e não sobrescreve datas existentes, inclusive rascunhos. Datas existentes devem ser conferidas pelo registro original. Importação repetida é idempotente em relação às datas.
+- Testes de integração cobrem CSV/manual, autoria, datas inválidas/futuras/repetidas, preservação de confirmação anterior e histórico. A homologação de interface e de login real permanece necessária.
+- Word, Excel nativo e PDF como entradas ficam para incremento posterior; CSV é suportado por planilhas comuns e não exige serviço externo.
