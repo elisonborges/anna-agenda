@@ -48,3 +48,11 @@ Não houve sessão autenticada, teste físico, envio de e-mail, migração de da
 - Professor: próprios lançamentos e disciplinas; gestão: pendências institucionais; técnico: apenas impressão. Notificações existentes são individuais, com marcação de leitura. A central não altera o agendamento de lembretes nem ativa e-mails.
 - Links levam à instituição e ao registro quando presente nas listas dos módulos; registros fora das listas limitadas ou indisponíveis recebem aviso. Tarefas limitadas a 200, totais integrais; notificações recentes limitadas a 100.
 - Consulta SQL testada com instituição fictícia (zero registros), sem alterações. Homologação com dados não vazios, sessões autenticadas, links, permissões e deploy ainda pendentes.
+
+### Consolidação para produção — 30/11/2026
+- Frontend consolidado no commit 2daa070: GitHub Pages confirmou sucesso na execução 46551697555.
+- Backend consolidado na branch feature/auditoria-integracao-v090, commit f2e76aa (PR anna-one #249). Mantida a branch de implantação existente para não mesclar históricos divergentes dos demais módulos.
+- Workflow deploy-worker-auditoria.yml atualizado no commit 136e92d: valida sintaxe, testes de autenticação/CORS/períodos e rotas protegidas antes/depois do deploy. Execução 46552191053 iniciada; consulte o resultado em https://github.com/elisonborges/anna-one/actions/runs/46552191053.
+- Banco: 11 tabelas da Agenda confirmadas; 9 com RLS habilitado. Nas duas tabelas de roteiros sem RLS, os grants consultados são exclusivamente do proprietário neondb_owner. Isso não substitui teste de autorização autenticada; nenhuma alteração estrutural efetuada nesta etapa.
+- Lembretes internos respeitam permissões institucionais; envio de e-mail de notificações exige AGENDA_NOTIFICATION_EMAIL_ENABLED=true; distribuição e IA permanecem dependentes de suas configurações explícitas.
+- A homologação funcional autenticada com perfis distintos, dados fictícios não vazios, isolamento e impressão física continua necessária. Não registrar aprovação sem evidência.
