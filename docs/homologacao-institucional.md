@@ -56,3 +56,10 @@ Não houve sessão autenticada, teste físico, envio de e-mail, migração de da
 - Banco: 11 tabelas da Agenda confirmadas; 9 com RLS habilitado. Nas duas tabelas de roteiros sem RLS, os grants consultados são exclusivamente do proprietário neondb_owner. Isso não substitui teste de autorização autenticada; nenhuma alteração estrutural efetuada nesta etapa.
 - Lembretes internos respeitam permissões institucionais; envio de e-mail de notificações exige AGENDA_NOTIFICATION_EMAIL_ENABLED=true; distribuição e IA permanecem dependentes de suas configurações explícitas.
 - A homologação funcional autenticada com perfis distintos, dados fictícios não vazios, isolamento e impressão física continua necessária. Não registrar aprovação sem evidência.
+
+### Homologação funcional isolada — 30/11/2026
+- Testes automatizados em PostgreSQL descartável, 18 tabelas derivadas do esquema central, duas instituições fictícias e seis perfis, JWT Ed25519 assinados com chave exclusiva de teste; sem contas reais nem envio externo.
+- Correções: docente pode reenviar disciplina pendente/devolvida na fase de revisão; data de prova opcional pode ser omitida. Frontend 6c8bcef; backend PR #250 e correção 483c5da.
+- RLS habilitado e confirmado nas duas tabelas de roteiros do banco central (sem FORCE, preservando o acesso do proprietário); migração versionada em anna-one d1bac41. Nenhum registro real foi modificado.
+- Workflow com banco local e execução obrigatória antes do deploy: https://github.com/elisonborges/anna-one/actions/runs/46553547473. Primeira tentativa bloqueou o deploy ao detectar data opcional; correção publicada no repositório e reexecução solicitada. Consultar resultado final da execução.
+- Ainda necessária validação manual do login real Neon, navegador, PDF visual e impressão física. Teste isolado não substitui homologação do ambiente produtivo autenticado.
