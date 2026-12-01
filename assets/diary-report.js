@@ -46,10 +46,10 @@ const relNs="http://schemas.openxmlformats.org/package/2006/relationships",docRe
 function rootRel(target){return declaration+'<Relationships xmlns="'+relNs+'"><Relationship Id="rId1" Type="'+docRel+'officeDocument" Target="'+target+'"/></Relationships>';}
 function types(overrides){return declaration+'<Types xmlns="'+ctNs+'"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+overrides.map(([p,t])=>'<Override PartName="/'+p+'" ContentType="'+t+'"/>').join("")+"</Types>";}
 const pendingLine=p=>formatDate(p.date)+" · "+p.status+(p.planned===null?"":" · previstas: "+p.planned+" · confirmadas: "+p.confirmed)+(p.reason?" · "+p.reason:"");
-export function diaryPdf(report){return editorialPdf([{snapshot:{kind:"class_diary",institution:report.institution,metadata:report.metadata,summary:report.summary,entries:report.entries.map(e=>({...e,date:formatDate(e.date)})),pending:report.pending.map(pendingLine)}}]);}
+export function diaryPdf(report){return editorialPdf([{snapshot:{kind:"class_diary",institution:report.institution,title:report.title,disclaimer:report.disclaimer,metadata:report.metadata,summary:report.summary,entries:report.entries.map(e=>({...e,date:formatDate(e.date)})),pending:report.pending.map(pendingLine)}}]);}
 const p=(value,bold=false,size=22)=>'<w:p><w:pPr><w:spacing w:after="100"/></w:pPr><w:r><w:rPr>'+(bold?"<w:b/>":"")+'<w:sz w:val="'+size+'"/></w:rPr>'+String(value??"").split(/\r\n?|\n/).map((s,i)=>(i?"<w:br/>":"")+'<w:t xml:space="preserve">'+xml(s)+'</w:t>').join("")+"</w:r></w:p>";
 export function diaryDocx(r){
- const body=[p(r.institution,true,30),p("Diário de Classe — relatório de acompanhamento",true,26),...r.metadata.map(x=>p(x)),...r.summary.map(x=>p(x)),p("Conteúdos confirmados pelo docente",true,26)];
+ const body=[p(r.institution,true,30),p(r.title||"Diário de Classe — relatório de acompanhamento",true,26),...r.metadata.map(x=>p(x)),...r.summary.map(x=>p(x)),p("Conteúdos confirmados pelo docente",true,26)];
  if(!r.entries.length)body.push(p("Nenhum conteúdo confirmado no período."));
  for(const e of r.entries)body.push(p(formatDate(e.date)+" · "+e.lessons+" aula(s)"+(e.changed?" · Conferir alteração da Agenda":""),true),p(e.content));
  body.push(p("Pendências e divergências",true,26),...(r.pending.length?r.pending.map(x=>p(pendingLine(x))):[p("Nenhuma pendência identificada nos dados disponíveis.")]),p(r.disclaimer));
@@ -63,7 +63,7 @@ function sheet(rows,widths){
 }
 export function diaryXlsx(r){
  const names=["Resumo","Aulas confirmadas","Pendências"],files={},overrides=[["xl/workbook.xml","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"]];
- const sets=[[[r.institution],["Diário de Classe — relatório de acompanhamento"],...r.metadata.map(x=>[x]),...r.summary.map(x=>[x]),[r.disclaimer]], [ ["Data","Aulas","Conteúdo ministrado","Alteração posterior da Agenda"],...r.entries.map(e=>[formatDate(e.date),e.lessons,e.content,e.changed?"Sim":"Não"])], [["Data","Situação","Aulas previstas","Aulas confirmadas","Motivo"],...r.pending.map(p=>[formatDate(p.date),p.status,p.planned,p.confirmed,p.reason])]];
+ const sets=[[[r.institution],[r.title||"Diário de Classe — relatório de acompanhamento"],...r.metadata.map(x=>[x]),...r.summary.map(x=>[x]),[r.disclaimer]], [ ["Data","Aulas","Conteúdo ministrado","Alteração posterior da Agenda"],...r.entries.map(e=>[formatDate(e.date),e.lessons,e.content,e.changed?"Sim":"Não"])], [["Data","Situação","Aulas previstas","Aulas confirmadas","Motivo"],...r.pending.map(p=>[formatDate(p.date),p.status,p.planned,p.confirmed,p.reason])]];
  const widths=[[110],[14,12,90,30],[14,42,18,18,48]];
  for(let i=0;i<names.length;i++){const path="xl/worksheets/sheet"+(i+1)+".xml";files[path]=sheet(sets[i],widths[i]);overrides.push([path,"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"]);}
  files["[Content_Types].xml"]=types(overrides);files["_rels/.rels"]=rootRel("xl/workbook.xml");files["xl/workbook.xml"]=declaration+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+docRel.slice(0,-1)+'"><sheets>'+names.map((n,i)=>'<sheet name="'+xml(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+"</sheets></workbook>";
@@ -74,5 +74,11 @@ export function downloadDiary(report,kind){
  const formats={pdf:[diaryPdf,"application/pdf"],docx:[diaryDocx,"application/vnd.openxmlformats-officedocument.wordprocessingml.document"],xlsx:[diaryXlsx,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]};
  if(!formats[kind])throw Error("Formato inválido.");
  const [generate,mime]=formats[kind],url=URL.createObjectURL(new Blob([generate(report)],{type:mime})),a=document.createElement("a");
- a.href=url;a.download="anna-diario-"+report.period.start+"_"+report.period.end+"."+kind;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ a.href=url;a.download="anna-diario-"+report.period.start+"_"+report.period.end+(report.versionTag?"_"+report.versionTag:"")+"."+kind;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+export function buildClosureReport(version){
+ const s=version?.snapshot,m=s?.metadata;if(!m||!Array.isArray(s.entries)||!Array.isArray(s.pending)||!["submitted","closed","returned","reopened"].includes(version.status))throw Error("Versão indisponível.");
+ const closed=version.status==="closed",states={submitted:"Encaminhado",closed:"Fechado pela gestão",returned:"Devolvido",reopened:"Reaberto"};
+ return {institution:m.institution,year:m.year,title:closed?"Diário de Classe — versão fechada":"Diário de Classe — versão "+states[version.status].toLowerCase(),period:{start:m.start,end:m.end},versionTag:"v"+version.revision+"_"+version.status,metadata:["Ano letivo: "+m.year,"Período: "+formatDate(m.start)+" a "+formatDate(m.end),"Professor: "+m.teacher,"Série/turma: "+[m.grade,m.classroom].filter(Boolean).join(" · "),"Disciplina: "+m.subject,"Versão: "+version.revision+" · "+states[version.status],"Identificador: "+version.id,"Data do registro da versão: "+formatDate(version.updated_at)],summary:["Aulas confirmadas: "+s.totals.confirmed_lessons,"Datas confirmadas: "+s.totals.confirmed_dates,"Aulas previstas: "+(s.totals.expected_lessons??"Não aferidas"),"Minutos previstos: "+(s.totals.expected_minutes??"Não aferidos")],entries:s.entries,pending:s.pending,disclaimer:closed?"Registro de aprovação institucional no sistema. Versão histórica preservada; não constitui assinatura digital certificada nem comprovação de frequência, notas ou duração efetiva.":"Versão histórica não fechada; não constitui aprovação institucional."};
 }

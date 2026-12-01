@@ -1,13 +1,14 @@
 name: AnnA Agenda - Validar exportações do Diário
 on:
   push:
-    branches: [feature/agenda-diario-exportacao-p3, feature/agenda-diario-replicacao-p4, main]
+    branches: [feature/agenda-diario-exportacao-p3, feature/agenda-diario-replicacao-p4, feature/agenda-diario-fechamento-p5, main]
     paths:
       - 'assets/diary-report.js'
       - 'assets/editorial-pdf.js'
       - 'diario-relatorios/**'
       - 'diario-classe/**'
       - 'diario-replicar/**'
+      - 'diario-fechamento/**'
       - 'tests/diary-report.mjs'
       - '.github/workflows/diary-report.yml'
   workflow_dispatch:
@@ -26,6 +27,7 @@ jobs:
           node --check test-output/diario-relatorios.mjs
           node --check test-output/diario-classe.mjs
           node --check test-output/diario-replicar.mjs
+          node --check test-output/diario-fechamento.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -57,6 +59,8 @@ jobs:
           assert w.worksheets[1]['C3'].value == '=1+1'
           assert w.worksheets[1]['C3'].data_type == 's'
           assert w.worksheets[2].max_row == 4
+          assert 'versão fechada' in '\n'.join(p.text for p in Document('test-output/fechado.docx').paragraphs)
+          assert 'versão fechada' in load_workbook('test-output/fechado.xlsx').worksheets[0]['A2'].value
           print('DOCX e XLSX abertos com sucesso e conteúdo conferido.')
           PY
           pdfinfo test-output/diario.pdf
@@ -65,3 +69,5 @@ jobs:
           grep -F 'Aulas confirmadas: 3' test-output/diario.txt
           ! grep -F 'NÃO EXPORTAR RASCUNHO' test-output/diario.txt
           pdfinfo test-output/longo.pdf | grep '^Pages:'
+          pdftotext test-output/fechado.pdf test-output/fechado.txt
+          grep -F 'versão fechada' test-output/fechado.txt
