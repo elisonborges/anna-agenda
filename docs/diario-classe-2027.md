@@ -26,3 +26,10 @@ P5: conferência, pendências, fechamento e reabertura auditada.
 P6: planejamento e habilidades curriculares.
 P7: IA opcional para organizar textos, sem inventar aulas.
 P8: integração autorizada com sistemas externos.
+
+## P1 — Complementação e importação
+- Lançamento manual de aula efetivamente realizada, ou CSV UTF-8 separado por ponto e vírgula (cabeçalho `data;aulas;conteudo`), com modelo baixável e conferência antes de gravar.
+- Lotes de 1 a 100 datas distintas, do ano selecionado a partir de 2027, não futuras; quantidade inteira de 1 a 20 aulas por data; conteúdo obrigatório, até 12.000 caracteres por linha. Arquivo até 2 MB.
+- Somente a atribuição ativa do docente autenticado pode receber importação. A mesma transação cria um rascunho na Agenda, confirmação no diário e registros de auditoria. Não envia à revisão, não dispara e-mails e não sobrescreve datas existentes, inclusive rascunhos. Datas existentes devem ser conferidas pelo registro original. Importação repetida é idempotente em relação às datas.
+- Testes de integração cobrem CSV/manual, autoria, datas inválidas/futuras/repetidas, preservação de confirmação anterior e histórico. A homologação de interface e de login real permanece necessária.
+- Word, Excel nativo e PDF como entradas ficam para incremento posterior; CSV é suportado por planilhas comuns e não exige serviço externo.
