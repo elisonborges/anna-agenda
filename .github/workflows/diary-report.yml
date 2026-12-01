@@ -1,12 +1,13 @@
 name: AnnA Agenda - Validar exportações do Diário
 on:
   push:
-    branches: [feature/agenda-diario-exportacao-p3, main]
+    branches: [feature/agenda-diario-exportacao-p3, feature/agenda-diario-replicacao-p4, main]
     paths:
       - 'assets/diary-report.js'
       - 'assets/editorial-pdf.js'
       - 'diario-relatorios/**'
       - 'diario-classe/**'
+      - 'diario-replicar/**'
       - 'tests/diary-report.mjs'
       - '.github/workflows/diary-report.yml'
   workflow_dispatch:
@@ -24,6 +25,7 @@ jobs:
           node tests/diary-report.mjs
           node --check test-output/diario-relatorios.mjs
           node --check test-output/diario-classe.mjs
+          node --check test-output/diario-replicar.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
