@@ -36,3 +36,9 @@ Não houve sessão autenticada, teste físico, envio de e-mail, migração de da
 - Permissão individual Agenda e vínculo técnico ativo na instituição; não altera papéis de outros módulos. Nenhum vínculo técnico com Agenda liberada foi encontrado antes da alteração.
 - Servidor: GET/PATCH apenas em print-jobs, POST de liberação e demais rotas pedagógicas negados ao técnico; instituição verificada antes da consulta. Coordenação mantém permissões existentes.
 - Validar com contas de teste: técnico autorizado, técnico revogado, professor, coordenador, tentativa de troca de instituição, download e registro incremental de cópias. Não homologado com contas reais.
+
+### Acompanhamento institucional
+- Consulta somente leitura, escopo institucional e perfil de gestão verificados no servidor; período máximo de 366 dias.
+- Indicadores reais de agendas diárias, docentes com lançamentos, roteiros, comunicados, e-mail, caixa editorial e reprografia; sem tabelas novas. Relatório imprimível.
+- Critérios: agenda por data da aula; roteiros/comunicados por atualização; distribuição por agendamento; reprografia por liberação, com cópias acumuladas até o momento. Estados atuais, não históricos; disciplinas sem lançamento não computadas. Lista de docentes limitada a 200, com total integral.
+- Consulta executada com instituição fictícia, sem dados pessoais ou alterações. Validação autenticada, dados não vazios, isolamento entre instituições e impressão ainda pendentes.
