@@ -12,7 +12,7 @@ export function periodBounds(year,mode,index=1){
 export function buildDiaryReport(diary,calendar,period){
  if(!diary?.selected||!calendar?.selected||diary.selected.id!==calendar.selected.id||diary.institution.id!==calendar.institution.id||diary.year!==calendar.year)throw Error("Dados institucionais divergentes. Atualize a consulta.");
  const {start,end}=period,inside=v=>date(v)>=start&&date(v)<=end;
- const entries=diary.entries.filter(x=>inside(x.agenda_date)),confirmed=entries.filter(x=>x.confirmed_at).map(e=>({date:date(e.agenda_date),lessons:Number(e.lesson_count),content:String(e.taught_content??""),changed:!!e.source_changed})).sort((a,b)=>a.date.localeCompare(b.date));
+ const entries=diary.entries.filter(x=>inside(x.agenda_date)),confirmed=entries.filter(x=>x.confirmed_at).map(e=>({date:date(e.agenda_date),lessons:Number(e.lesson_count),content:String(e.taught_content??"")+(e.curriculum_items?.length?"\n\nCurrículo trabalhado:\n"+e.curriculum_items.map(p=>p.content.object+" — "+p.content.skills.map(h=>h.framework+" "+h.code+": "+h.description).join("; ")).join("\n"):""),changed:!!e.source_changed})).sort((a,b)=>a.date.localeCompare(b.date));
  const configured=calendar.plan?.configured===true,plan=configured?calendar.plan.rows.filter(r=>inside(r.date)):[];
  const pending=plan.filter(r=>["missing","unconfirmed","partial","extra","unplanned"].includes(r.status)).map(r=>({date:date(r.date),status:states[r.status],planned:r.planned,confirmed:r.confirmed,reason:r.reason||""}));
  const tracked=new Set(pending.map(r=>r.date));
