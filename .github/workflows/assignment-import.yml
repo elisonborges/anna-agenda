@@ -1,7 +1,7 @@
 name: AnnA Agenda - Importação de atribuições docentes
 on:
   push:
-    branches: [feature/atribuicoes-docentes-massa-p7]
+    branches: [feature/atribuicoes-docentes-massa-p7, feature/agenda-arquivo-historico]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,3 +29,4 @@ jobs:
           PY
           python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/anna-http.log 2>&1 &
           node tests/assignment-import-ui.mjs
+          node tests/agenda-history-ui.mjs
