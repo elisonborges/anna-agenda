@@ -1,0 +1,21 @@
+name: AnnA Agenda - Arquivo histórico
+on:
+  push:
+    branches: [main, release/agenda-arquivo-historico-p10-6]
+    paths: ['arquivo-historico/**','assets/agenda-history.js','tests/agenda-history-ui.mjs','.github/workflows/agenda-history.yml','roteiros-estudos/institucional.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/anna-history-http.log 2>&1 &
+          node tests/agenda-history-ui.mjs
