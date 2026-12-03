@@ -1,7 +1,7 @@
 name: AnnA Agenda - Validar layout administrativo
 on:
   push:
-    branches: [design/administracao-organizada, fix/diario-classe-layout-estados, design/central-editorial-publicacao, feature/minha-agenda-professor, main]
+    branches: [design/administracao-organizada, fix/diario-classe-layout-estados, design/central-editorial-publicacao, feature/minha-agenda-professor, feature/agenda-performance-p10-2, main]
     paths:
       - 'administracao/index.html'
       - 'minha-agenda/**'
@@ -12,6 +12,7 @@ on:
       - 'diario-classe/index.html'
       - 'editorial-central/index.html'
       - 'tests/editorial-layout.mjs'
+      - 'tests/agenda-performance-ui.mjs'
       - 'roteiros-estudos/institucional.html'
       - 'tests/diary-layout.mjs'
       - 'assets/anna-module.css'
@@ -37,3 +38,4 @@ jobs:
           node tests/diary-layout.mjs
           node tests/editorial-layout.mjs
           node tests/teacher-home.mjs
+          node tests/agenda-performance-ui.mjs
