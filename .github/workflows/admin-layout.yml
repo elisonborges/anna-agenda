@@ -1,9 +1,12 @@
 name: AnnA Agenda - Validar layout administrativo
 on:
   push:
-    branches: [design/administracao-organizada, main]
+    branches: [design/administracao-organizada, fix/diario-classe-layout-estados, main]
     paths:
       - 'administracao/index.html'
+      - 'diario-classe/index.html'
+      - 'roteiros-estudos/institucional.html'
+      - 'tests/diary-layout.mjs'
       - 'assets/anna-module.css'
       - 'tests/admin-layout.mjs'
       - '.github/workflows/admin-layout.yml'
@@ -24,3 +27,4 @@ jobs:
       - run: |
           python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/anna-admin-http.log 2>&1 &
           node tests/admin-layout.mjs
+          node tests/diary-layout.mjs
