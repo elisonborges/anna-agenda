@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+const browser=await chromium.launch({headless:true}),base="http://127.0.0.1:8080";
+try{for(const width of [1280,360]){
+ const page=await browser.newPage({viewport:{width,height:900}}),calls=[],errors=[];page.on("pageerror",e=>errors.push(e.message));await page.clock.setFixedTime(new Date("2027-03-15T15:00:00Z"));
+ const assignment={id:"a",grade:"5º ano",classroom:"A",subject:"Ciências",active:true,can_import:true};
+ await page.route("https://**/*",async route=>{const u=new URL(route.request().url()),headers={"access-control-allow-origin":base,"access-control-allow-credentials":"true","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"GET,POST,PATCH,OPTIONS"};if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});let d;const p=u.pathname;
+ if(p.endsWith("/token"))d={token:"fake"};
+ else if(p.endsWith("/access"))d={authorized:true,institutions:[{institution_id:"school",institution_name:"Escola",role:"teacher"}]};
+ else if(p.endsWith("/study-guides"))d={institutions:[{institution_id:"school",name:"Escola"}]};
+ else if(p.endsWith("/daily-entries")){calls.push({p,...Object.fromEntries(u.searchParams)});const offset=Number(u.searchParams.get("offset"));d={manager:false,assignments:[assignment],entries:[{...assignment,id:"entry-"+offset,assignment_id:"a",agenda_date:"2027-03-01",status:"draft",content:{classContent:"Teste"}}],pagination:{offset,limit:30,has_more:offset===0}}}
+ else if(p.endsWith("/class-diary")){calls.push({p,...Object.fromEntries(u.searchParams)});d={institution:{id:"school",name:"Escola"},assignments:[assignment],selected:u.searchParams.has("assignment_id")?assignment:null,entries:[]}}
+ else if(p.endsWith("/pending-tasks")){calls.push({p,...Object.fromEntries(u.searchParams)});const offset=Number(u.searchParams.get("offset"));d={role:"teacher",total:31,counts:{draft:31},tasks:[{id:"task",category:"draft",kind:"daily",title:"Teste",detail:"Fictício"}],pagination:{offset,limit:30,has_more:offset===0}}}
+ else if(p.endsWith("/notifications"))d={notifications:[]};
+ else return route.abort();return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(d)})});
+ await page.goto(base+"/editorial-central/");await page.locator("#recordsPanel").waitFor();await page.waitForFunction(()=>!document.getElementById("recordNext").disabled);assert.equal(calls.at(-1).limit,"30");await page.locator("#recordNext").click();await page.waitForFunction(()=>document.getElementById("recordCount").textContent.includes("página 2"));assert.equal(calls.at(-1).offset,"30");await page.locator("#recordMonth").fill("2027-03");await page.waitForFunction(()=>document.getElementById("recordCount").textContent.includes("página 1"));assert.equal(calls.at(-1).month,"2027-03");assert.equal(calls.at(-1).offset,"0");
+ await page.goto(base+"/diario-classe/?year=2027");await page.locator("#recordsContent").waitFor();assert.equal(calls.at(-1).month,"2027-03");await page.locator("#diaryMonth").selectOption("");await page.waitForFunction(()=>document.getElementById("periodHint").textContent.includes("ano completo"));assert.equal(calls.at(-1).month,undefined);
+ await page.goto(base+"/pendencias/");await page.waitForFunction(()=>!document.getElementById("taskNext").disabled);assert.equal(calls.filter(x=>x.p.endsWith("/pending-tasks")).at(-1).limit,"30");await page.locator("#taskNext").click();await page.waitForFunction(()=>document.getElementById("taskNote").textContent.includes("Página 2"));assert.equal(calls.filter(x=>x.p.endsWith("/pending-tasks")).at(-1).offset,"30");assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(errors,[]);await page.close();console.log("P10.2: paginação, mês e totais",width)
+}}finally{await browser.close()}
