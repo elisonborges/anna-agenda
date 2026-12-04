@@ -29,6 +29,7 @@ try{
   const title=await page.locator(".editorial-heading-copy").boundingBox(),scope=await page.locator(".editorial-scope").boundingBox(),picker=await page.locator("#institution").boundingBox(),refresh=await page.locator("#refresh").boundingBox();
   assert.equal(await page.locator("#institution").count(),1);
   assert.equal(await page.locator("#institution").inputValue(),school);
+  for(const id of ["diaryLink","pendingLink","editorialLogin"]){const u=new URL(await page.locator("#"+id).evaluate(x=>x.href));assert.equal(u.searchParams.get("institution_id"),school);assert.equal(u.searchParams.get("return"),"editorial")}
   if(width>800){assert.ok(scope.x>=title.x+title.width);assert.ok(scope.y<title.y+title.height&&scope.y+scope.height>title.y);}
   else assert.ok(scope.y>=title.y+title.height);
   assert.ok(refresh.x>=picker.x+picker.width);assert.ok(Math.abs(refresh.y+refresh.height-picker.y-picker.height)<2);
