@@ -1,7 +1,7 @@
 name: AnnA Agenda - Validar layout administrativo
 on:
   push:
-    branches: [design/administracao-organizada, fix/diario-classe-layout-estados, design/central-editorial-publicacao, feature/minha-agenda-professor, fix/gestao-acessos-instituicao-vazia, main]
+    branches: [design/administracao-organizada, fix/diario-classe-layout-estados, design/central-editorial-publicacao, feature/minha-agenda-professor, fix/gestao-acessos-instituicao-vazia, fix/administracao-sair, main]
     paths:
       - 'administracao/index.html'
       - 'minha-agenda/**'
