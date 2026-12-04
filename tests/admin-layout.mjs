@@ -5,12 +5,12 @@ const target="http://127.0.0.1:8080/administracao/";
 try{
  for(const viewport of [{width:1280,height:900},{width:360,height:800}]){
   const page=await browser.newPage({viewport});
-  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const errors=[],peopleCalls=[];page.on("pageerror",e=>errors.push(e.message));
   await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:"export function createAuthClient(){return {getSession:async()=>({data:{user:{id:'mock'},session:{access_token:'mock-token'}}})}}"}));
   await page.route("https://anna-one-auditoria.elisonborg.workers.dev/**",async route=>{
    const headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"GET,PUT,OPTIONS"};
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
-   const url=new URL(route.request().url());
+   const url=new URL(route.request().url());if(url.pathname.endsWith("/people"))peopleCalls.push(url.searchParams.get("institution_id"));
    const body=url.pathname.endsWith("/access")?{authorized:true,is_master:false,institutions:[{institution_id:"mock-id",institution_name:"Escola fictícia",role:"institution_admin"}]}:{people:[{display_name:"Professor fictício",email:"teste@example.invalid",role:"teacher",active:true,agenda_enabled:true}]};
    return route.fulfill({status:200,contentType:"application/json",headers,body:JSON.stringify(body)});
   });
@@ -28,11 +28,20 @@ try{
   await page.locator("#tabAccess").click();
   assert.equal(await page.locator("#modulesPanel").isVisible(),false);
   assert.equal(await page.locator("#cadastro").isVisible(),true);
+  assert.equal(await page.locator("#instituicao").inputValue(),"");
+  assert.equal(await page.locator("#instituicao option:checked").textContent(),"Selecione uma instituição");
+  assert.equal(await page.locator("#saveAccess").isDisabled(),true);
+  assert.equal(peopleCalls.length,0);
+  await page.locator("#instituicao").selectOption("mock-id");
   await page.getByText("Professor fictício",{exact:true}).waitFor();
   assert.equal(await page.locator("#saveAccess").isEnabled(),true);
   assert.equal(await page.locator("#instituicao").inputValue(),"mock-id");
   assert.equal(await page.getByRole("button",{name:"Revogar Agenda"}).count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator("#instituicao").selectOption("");
+  assert.equal(await page.locator("#saveAccess").isDisabled(),true);
+  assert.equal(await page.getByText("Professor fictício",{exact:true}).count(),0);
+  assert.equal(peopleCalls.length,1);
   await page.locator("#tabAccess").press("ArrowLeft");
   assert.equal(await page.locator("#modulesPanel").isVisible(),true);
   assert.equal(await page.locator("#tabModules").getAttribute("aria-selected"),"true");
