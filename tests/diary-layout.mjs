@@ -30,6 +30,7 @@ try{
   const {page,errors}=await setup(width,"empty");
   await page.getByRole("heading",{name:"Nenhuma atribuição disponível em 2027"}).waitFor();
   assert.equal(await page.locator("#assignment").isDisabled(),true);
+  assert.equal(await page.locator("#editorialBack").getAttribute("href"),"../editorial-central/?institution_id=school-a");
   assert.equal(await page.locator("#recordsContent").isVisible(),false);
   assert.equal(await page.locator("#importPanel").isVisible(),false);
   assert.equal(await page.locator("#reportsLink").getAttribute("aria-disabled"),"true");
@@ -50,7 +51,7 @@ try{
   assert.equal(await m.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(m.errors,[]);await m.page.close();console.log("Estados, filtros e responsividade:",width);
  }
  const one=await setup(390,"single");assert.equal(await one.page.locator("#assignment").inputValue(),"a1");await one.page.getByRole("heading",{name:"Ainda não há aulas registradas"}).waitFor();await one.page.close();
- const teacher=await setup(390,"empty","teacher");assert.equal(await teacher.page.getByRole("link",{name:"Gerenciar atribuições docentes"}).count(),0);assert.match(await teacher.page.locator("#emptyState").textContent(),/coordenação/);await teacher.page.close();
+ const teacher=await setup(390,"empty","teacher");assert.equal(await teacher.page.getByRole("link",{name:"Gerenciar atribuições docentes"}).count(),0);assert.match(await teacher.page.locator("#editorialBack").getAttribute("href"),/from=teacher/);assert.match(await teacher.page.locator("#emptyState").textContent(),/coordenação/);await teacher.page.close();
  const fail=await setup(390,"error");assert.equal(await fail.page.locator("#recordsContent").isVisible(),false);assert.match(await fail.page.locator("#status").textContent(),/Falha simulada/);assert.equal(await fail.page.locator("#assignment").isDisabled(),true);await fail.page.close();
  const future=await setup(390,"single","teacher","?year=2028");assert.equal(await future.page.locator("#importPanel").isVisible(),false);assert.match(await future.page.locator("#entries").textContent(),/ainda não começou/);await future.page.close();
  console.log("Seleção única, acesso docente, erro de consulta e ano futuro aprovados.");
