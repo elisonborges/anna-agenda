@@ -23,8 +23,17 @@ label{margin:9px 0 4px}input{padding:10px 12px}button{padding:11px;margin-top:13
 <footer>© 2026 AnnA One. Todos os direitos reservados.<div>Desenvolvido por Prof. Elison Borges · Projeto e desenvolvimento original.</div></footer><script>
 (()=>{'use strict';
 const backLink=document.getElementById('anna-back-link');
+const editorialReturn=new URLSearchParams(location.search);
+const fromEditorial=editorialReturn.get('return')==='editorial'&&!editorialReturn.has('next')&&!editorialReturn.has('token')&&!editorialReturn.has('first_access');
+function editorialDestination(scope){
+ const q=new URLSearchParams();
+ if(scope)q.set('institution_id',scope);
+ if(editorialReturn.get('from')==='teacher')q.set('from','teacher');
+ return 'editorial-central/'+(q.size?'?'+q:'');
+}
+if(fromEditorial){backLink.href=editorialDestination(editorialReturn.get('institution_id'));backLink.textContent='← Central Editorial';}
 backLink.addEventListener('click',event=>{
-  if(!document.referrer)return;
+  if(fromEditorial||!document.referrer)return;
   try{
     const previous=new URL(document.referrer);
     if(previous.origin===location.origin&&previous.pathname===location.pathname)return;
@@ -63,6 +72,7 @@ async function centralAccess(){
  const a=await fetch('https://anna-one-auditoria.elisonborg.workers.dev/v1/agenda/access',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
  if(!a.ok)return false;
  const access=await a.json();if(!access.authorized)return false;
+ if(fromEditorial){const allowed=(access.institutions||[]).filter(i=>['master','institution_admin','manager','coordinator','coordenacao','coordenador','teacher'].includes(i.role));const requested=editorialReturn.get('institution_id');const selected=allowed.find(i=>i.institution_id===requested);if(selected||allowed.length||access.is_master){location.replace(editorialDestination(selected?.institution_id||''));return true}}
  if(access.is_master||access.institutions?.some(i=>['institution_admin','coordinator','coordenacao','coordenador','manager'].includes(i.role))){location.assign('administracao/');return true}
  if(access.institutions?.some(i=>i.role==='technician')&&!access.institutions?.some(i=>i.role==='teacher')){location.assign('reprografia/');return true}
  if(access.institutions?.some(i=>i.role==='teacher')){location.assign('minha-agenda/');return true}
