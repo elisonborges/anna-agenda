@@ -76,6 +76,25 @@ try{
  await page.locator("#tabAccess").click();assert.equal(await page.locator("#instituicao").inputValue(),"");assert.equal(await page.locator("#saveAccess").isDisabled(),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.close();console.log("Identificação de múltiplas instituições e escopo Master:",master);
  }
+ for(const [mode,width] of [["success",1280],["success",360],["error",360],["still-active",360]]){
+  const page=await browser.newPage({viewport:{width,height:800}});
+  const sdk="export function createAuthClient(){let active=true;const user={id:'mock',name:'Conta fictícia',email:'conta@example.invalid'};return {getSession:async()=>active?{data:{user,session:{access_token:'mock-token'}}}:{data:null},signOut:async()=>{"+(mode==="error"?"return {error:{message:'failure'}}":mode==="still-active"?"return {data:{success:true}}":"active=false;return {data:{success:true}}")+"}}}";
+  await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:sdk}));
+  await page.route("https://anna-one-auditoria.elisonborg.workers.dev/**",async route=>{
+   const headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization","access-control-allow-methods":"GET,OPTIONS"};
+   if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
+   return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({authorized:true,is_master:false,institutions:[{institution_id:"a",institution_name:"Escola fictícia",role:"institution_admin"}]})});
+  });
+  await page.route("https://annaone.com.br/app/login-neon.html?signed_out=1",route=>route.fulfill({status:200,contentType:"text/html",body:"<h1>Login central</h1>"}));
+  await page.goto(target);await page.locator("#sessionIdentity").waitFor();
+  assert.equal(await page.locator(".header-actions #signOut").isEnabled(),true);
+  assert.equal(await page.locator(".header-actions .anna-back").count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator("#signOut").click();
+  if(mode==="success"){await page.waitForURL("https://annaone.com.br/app/login-neon.html?signed_out=1");assert.equal(await page.locator("h1").textContent(),"Login central")}
+  else{await page.waitForFunction(()=>document.getElementById("connectionStatus").textContent.includes("Não foi possível confirmar"));assert.equal(await page.locator("#signOut").isEnabled(),true);assert.equal(page.url(),target)}
+  await page.close();console.log("Encerramento de sessão:",mode,width);
+ }
  const page=await browser.newPage();
  await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:"export function createAuthClient(){return {getSession:async()=>({data:null})}}"}));
  await page.goto(target);
@@ -84,6 +103,7 @@ try{
  assert.equal(await page.locator(".admin-grid").isVisible(),false);
  assert.equal(await page.locator("#sessionIdentity").isVisible(),false);
  assert.equal(await page.locator("#sessionInstitutions").isVisible(),false);
+ assert.equal(await page.locator("#signOut").isDisabled(),true);
  await page.close();
  console.log("Estado sem sessão aprovado; nenhum serviço real foi chamado.");
 }finally{await browser.close()}
