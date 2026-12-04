@@ -12,6 +12,7 @@ on:
       - 'diario-classe/index.html'
       - 'editorial-central/index.html'
       - 'tests/editorial-layout.mjs'
+      - 'tests/editorial-navigation.mjs'
       - 'roteiros-estudos/institucional.html'
       - 'tests/diary-layout.mjs'
       - 'assets/anna-module.css'
@@ -36,4 +37,5 @@ jobs:
           node tests/admin-layout.mjs
           node tests/diary-layout.mjs
           node tests/editorial-layout.mjs
+          node tests/editorial-navigation.mjs
           node tests/teacher-home.mjs
