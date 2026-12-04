@@ -6,7 +6,7 @@ try{
  for(const viewport of [{width:1280,height:900},{width:360,height:800}]){
   const page=await browser.newPage({viewport});
   const errors=[],peopleCalls=[];page.on("pageerror",e=>errors.push(e.message));
-  await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:"export function createAuthClient(){return {getSession:async()=>({data:{user:{id:'mock'},session:{access_token:'mock-token'}}})}}"}));
+  await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:"export function createAuthClient(){return {getSession:async()=>({data:{user:{id:'mock',name:'Usuário de teste',email:'conta@example.invalid'},session:{access_token:'mock-token'}}})}}"}));
   await page.route("https://anna-one-auditoria.elisonborg.workers.dev/**",async route=>{
    const headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"GET,PUT,OPTIONS"};
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
@@ -16,6 +16,10 @@ try{
   });
   await page.goto(target);
   await page.waitForFunction(()=>document.getElementById("connectionStatus").textContent.includes("verificada"));
+  assert.equal(await page.locator("#sessionName").textContent(),"Usuário de teste");
+  assert.equal(await page.locator("#sessionEmail").textContent(),"conta@example.invalid");
+  assert.match(await page.locator("#sessionScopeList").textContent(),/Escola fictícia · Administrador institucional/);
+  assert.equal(await page.locator("#sessionIdentity").isVisible(),true);
   assert.equal(await page.locator(".module-link").count(),15);
   assert.equal(await page.locator(".group").count(),4);
   assert.equal(await page.locator("#accessPanel").isVisible(),false);
@@ -49,12 +53,31 @@ try{
   console.log("Layout e navegação aprovados:",viewport.width+"px");
   await page.close();
  }
+ for(const master of [false,true]){
+ const page=await browser.newPage({viewport:{width:360,height:800}});
+ await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:"export function createAuthClient(){return {getSession:async()=>({data:{session:{user:{email:'multi@example.invalid'},access_token:'mock-token'}}})}}"}));
+ await page.route("https://anna-one-auditoria.elisonborg.workers.dev/**",async route=>{
+ const headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization","access-control-allow-methods":"GET,OPTIONS"};
+ if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
+ const url=new URL(route.request().url());assert.ok(url.pathname.endsWith("/access"));
+ return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify({authorized:true,is_master:master,institutions:[{institution_id:"a",institution_name:"Escola A",role:master?"master":"institution_admin"},{institution_id:"b",institution_name:"Escola B",role:master?"master":"manager"}]})});
+ });
+ await page.goto(target);await page.locator("#sessionIdentity").waitFor();
+ assert.equal(await page.locator("#sessionName").textContent(),"multi@example.invalid");assert.equal(await page.locator("#sessionEmail").isVisible(),false);
+ assert.match(await page.locator("#sessionScopeList").textContent(),/Escola A/);assert.match(await page.locator("#sessionScopeList").textContent(),/Escola B/);
+ if(master){assert.match(await page.locator("#sessionScopeNote").textContent(),/acesso global/);assert.equal(await page.locator("#sessionScopeList details").getAttribute("open"),null)}
+ else assert.match(await page.locator("#sessionScopeList").textContent(),/Coordenação/);
+ await page.locator("#tabAccess").click();assert.equal(await page.locator("#instituicao").inputValue(),"");assert.equal(await page.locator("#saveAccess").isDisabled(),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.close();console.log("Identificação de múltiplas instituições e escopo Master:",master);
+ }
  const page=await browser.newPage();
  await page.route("https://esm.sh/**",route=>route.fulfill({status:200,contentType:"application/javascript",headers:{"access-control-allow-origin":"*"},body:"export function createAuthClient(){return {getSession:async()=>({data:null})}}"}));
  await page.goto(target);
  await page.waitForFunction(()=>document.getElementById("connectionStatus").textContent.includes("autenticar"));
  await page.locator("#tabAccess").click();
  assert.equal(await page.locator(".admin-grid").isVisible(),false);
+ assert.equal(await page.locator("#sessionIdentity").isVisible(),false);
+ assert.equal(await page.locator("#sessionInstitutions").isVisible(),false);
  await page.close();
  console.log("Estado sem sessão aprovado; nenhum serviço real foi chamado.");
 }finally{await browser.close()}
