@@ -50,6 +50,12 @@ try{
   assert.equal(await page.locator("#modulesPanel").isVisible(),true);
   assert.equal(await page.locator("#tabModules").getAttribute("aria-selected"),"true");
   assert.deepEqual(errors,[]);
+  const back=page.getByRole("link",{name:"Voltar ao portal AnnA One"});
+  assert.equal(await back.getAttribute("href"),"https://annaone.com.br/app/");
+  await page.route("https://annaone.com.br/app/",route=>route.fulfill({status:200,contentType:"text/html",body:"<h1>Portal AnnA One (teste)</h1>"}));
+  await back.click();
+  await page.waitForURL("https://annaone.com.br/app/");
+  assert.equal(await page.locator("h1").textContent(),"Portal AnnA One (teste)");
   console.log("Layout e navegação aprovados:",viewport.width+"px");
   await page.close();
  }
