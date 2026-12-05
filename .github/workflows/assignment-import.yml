@@ -1,0 +1,31 @@
+name: AnnA Agenda - Importação de atribuições docentes
+on:
+  push:
+    branches: [feature/atribuicoes-docentes-massa-p7, release/agenda-gestao-performance-20261204, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          python -m pip install openpyxl
+      - run: |
+          python - <<'PY'
+          from openpyxl import Workbook
+          w=Workbook()
+          w.active.append(['email','ano','serie','turma','disciplina'])
+          w.active.append(['teacher@example.invalid',2027,'5º ano','A','Ciências'])
+          w.save('/tmp/anna-assignments.xlsx')
+          w.active['E2']='=1+1'
+          w.save('/tmp/anna-assignments-formula.xlsx')
+          PY
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/anna-http.log 2>&1 &
+          node tests/assignment-import-ui.mjs
