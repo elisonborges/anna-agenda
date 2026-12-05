@@ -29,13 +29,13 @@ try{
   assert.equal(await page.locator("#subject-s1").isVisible(),false);
   await page.locator("#guide-g1 summary").click();assert.equal(await page.locator("#subject-s1").isVisible(),true);
   for(const v of ["create","assignments","subjects","tracking","history","notices"]){await tab(v).click();assert.equal(await panel(v).isVisible(),true);assert.equal(await page.locator('[data-panel]:visible').count(),1);assert.equal(await tab(v).getAttribute("aria-pressed"),"true");assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)}
-  await page.getByRole("button",{name:"Abrir roteiro",exact:true}).click();assert.equal(await panel("guides").isVisible(),true);assert.equal(await page.locator("#subject-s1").isVisible(),true);
+  await page.getByRole("button",{name:"Abrir roteiro",exact:true}).click();await panel("guides").waitFor({state:"visible"});assert.equal(await panel("guides").isVisible(),true);assert.equal(await page.locator("#subject-s1").isVisible(),true);
   await tab("tracking").click();await page.getByRole("button",{name:"Revisar",exact:true}).first().click();assert.equal(await page.locator("#subject-s1").isVisible(),true);
   await tab("history").click();await page.getByRole("button",{name:"Consultar / PDF"}).click();assert.equal(await page.locator("#subject-s2").isVisible(),true);
   await page.emulateMedia({media:"print"});assert.equal(await page.locator("#printArea").isVisible(),true);assert.equal(await page.locator("#viewNav").isVisible(),false);await page.emulateMedia({media:"screen"});
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);await page.close();console.log("Roteiros: áreas, navegação, impressão e responsividade",width);
  }
- const deep=await setup(360,true,"?view=assignments&year=2027");assert.equal(await deep.page.locator('[data-panel="assignments"]').isVisible(),true);assert.equal(await deep.page.locator("#ay").inputValue(),"2027");await deep.page.close();
- const teacher=await setup(360,false,"?task=s1");assert.equal(await teacher.page.locator("#subject-s1").isVisible(),true);assert.equal(await teacher.page.locator("[data-manager]:visible").count(),0);assert.equal(await teacher.page.locator("#manager").isVisible(),false);assert.deepEqual(teacher.errors,[]);await teacher.page.close();
+ const deep=await setup(360,true,"?view=assignments&year=2027");await deep.page.locator('[data-panel="assignments"]').waitFor({state:"visible"});assert.equal(await deep.page.locator('[data-panel="assignments"]').isVisible(),true);assert.equal(await deep.page.locator("#ay").inputValue(),"2027");await deep.page.close();
+ const teacher=await setup(360,false,"?task=s1");await teacher.page.locator("#subject-s1").waitFor({state:"visible"});assert.equal(await teacher.page.locator("#subject-s1").isVisible(),true);assert.equal(await teacher.page.locator("[data-manager]:visible").count(),0);assert.equal(await teacher.page.locator("#manager").isVisible(),false);assert.deepEqual(teacher.errors,[]);await teacher.page.close();
  const empty=await setup(360,true,"",false);assert.equal(await empty.page.locator("#viewNav").isVisible(),false);assert.equal(await empty.page.locator("#manager").isVisible(),false);await empty.page.close();
 }finally{await browser.close()}
