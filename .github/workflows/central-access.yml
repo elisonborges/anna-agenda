@@ -1,0 +1,50 @@
+name: AnnA Agenda - Identidade central
+on:
+  push:
+    branches: [main, feature/agenda-identidade-central]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Contratos e rotas legadas
+        run: |
+          node --test tests/central-access.test.mjs
+          if git grep -Ei 'ep-broad-sound|ep-lingering-breeze|/sign-up/email|/sign-in/email|request-password-reset|PRÉVIA PÚBLICA' -- '*.html'; then
+            echo "Acesso legado publicado"; exit 1
+          fi
+      - name: Navegador e regressão
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          python -m pip install openpyxl
+          python - <<'PY'
+          from openpyxl import Workbook
+          w=Workbook()
+          w.active.append(["email","ano","serie","turma","disciplina"])
+          w.active.append(["teacher@example.invalid",2027,"5º ano","A","Ciências"])
+          w.save("/tmp/anna-assignments.xlsx")
+          w.active["E2"]="=1+1"
+          w.save("/tmp/anna-assignments-formula.xlsx")
+          PY
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/anna-access-http.log 2>&1 &
+          node tests/central-access-ui.mjs
+          node tests/teacher-home.mjs
+          node tests/admin-layout.mjs
+          node tests/editorial-navigation.mjs
+          node tests/editorial-layout.mjs
+          node tests/diary-layout.mjs
+          node tests/agenda-performance-ui.mjs
+          node tests/institutional-guides-layout.mjs
+          node tests/assignment-import-ui.mjs
+          node tests/agenda-history-ui.mjs
+          node tests/diary-report.mjs
+          node --test tests/diary-assistant.test.mjs

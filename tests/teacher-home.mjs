@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']}:{})});
 const root="http://127.0.0.1:8080",teacher=(id,name)=>({institution_id:id,institution_name:name,role:"teacher"}),teachers=[teacher("school-a","Escola A"),teacher("school-b","Escola B")],admin={institution_id:"school-c",institution_name:"Escola C",role:"institution_admin"},tech={institution_id:"school-d",institution_name:"Escola D",role:"technician"};
 async function setup(grants,width=1280,authenticated=true,is_master=false){
  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];

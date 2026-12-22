@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-const browser=await chromium.launch({headless:true}),base="http://127.0.0.1:8080";
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']}:{})}),base="http://127.0.0.1:8080";
 try{for(const width of [1280,360]){
  const page=await browser.newPage({viewport:{width,height:900}}),calls=[],errors=[];page.on("pageerror",e=>errors.push(e.message));await page.clock.setFixedTime(new Date("2027-03-15T15:00:00Z"));
  const assignment={id:"a",grade:"5º ano",classroom:"A",subject:"Ciências",active:true,can_import:true};
