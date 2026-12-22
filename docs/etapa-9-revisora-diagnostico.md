@@ -1,0 +1,9 @@
+# Etapa 9 — Revisora e homologação operacional
+
+1. Portal AnnA One: conta central e vínculo técnico na instituição desejada.
+2. Administração Agenda → Usuários e permissões: escolha Revisor (exclusivo Agenda); libere e confirme o perfil. Master vincula conta já existente; administrador gerencia vínculos existentes. O papel técnico central não muda os direitos de outros módulos; no Agenda a função Revisor substitui Reprografia somente naquela instituição. Revogação individual e vínculo inativo invalidam acesso.
+3. Link de entrada: https://agenda.annaone.com.br/revisora/ (login central). Selecione instituição e tipo, abra texto enviado, compare original e revisão. Solicite a IA só quando configurada; aceite integralmente, edite, restaure ou devolva. A gestão, e não o Revisor, libera impressão/publicação/distribuição. O histórico de texto, decisão e responsável é preservado; versão alterada por outro operador impede gravação desatualizada.
+4. Administração → Diagnóstico operacional: visualizar estados da IA e e-mail, executar testes sintéticos somente como Master, conferir protocolo e caixa de entrada. O teste de IA não usa conteúdo pedagógico, o de Resend vai exclusivamente ao próprio endereço Master. O módulo não habilita serviço externo sozinho.
+5. Imprimir folha A4 fictícia, confirmar escala 100% e referência de 100 mm. Para documentos reais, reprografia registra cópias somente após impressão. Backup anual disponível com chave separada; o integral exige destino independente protegido e responsável autorizado, pois o banco central é compartilhado.
+
+As telas mantêm cabeçalho, rodapé, cores e navegação do ecossistema. Testes automatizados usam perfis/organizações fictícios, serviços IA/Resend simulados e PostgreSQL isolado. Aceite do piloto real, provedor, recebimento, impressora física e custódia externa são separados dos testes de programação. Não há exclusão de dados nem contratação adicional.

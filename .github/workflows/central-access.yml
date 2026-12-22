@@ -37,6 +37,8 @@ jobs:
           PY
           python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/anna-access-http.log 2>&1 &
           node tests/central-access-ui.mjs
+          node tests/agenda-reviewer-ui.mjs
+          node tests/agenda-operations-ui.mjs
           node tests/teacher-home.mjs
           node tests/admin-layout.mjs
           node tests/administrative-scope-ui.mjs
