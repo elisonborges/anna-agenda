@@ -40,6 +40,7 @@ try{
   await page.getByText("Professor fictício",{exact:true}).waitFor();
   assert.equal(await page.locator("#saveAccess").isEnabled(),true);
   assert.match(await page.locator("#centralUsers").getAttribute("href"),/gestao-usuarios.html\?institution_id=mock-id/);
+  assert.match(await page.locator("#archiveLink").getAttribute("href"),/arquivo-historico\/\?institution_id=mock-id/);
   assert.match(await page.locator("#bulkAssignments").getAttribute("href"),/institution_id=mock-id/);
   assert.match(await page.locator("#manualAssignments").getAttribute("href"),/view=assignments&institution_id=mock-id/);
   assert.equal(await page.locator("#instituicao").inputValue(),"mock-id");
