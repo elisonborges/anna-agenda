@@ -51,5 +51,6 @@ jobs:
           node tests/institutional-guides-layout.mjs
           node tests/assignment-import-ui.mjs
           node tests/agenda-history-ui.mjs
+          node tests/agenda-display-ui.mjs
           node tests/diary-report.mjs
           node --test tests/diary-assistant.test.mjs

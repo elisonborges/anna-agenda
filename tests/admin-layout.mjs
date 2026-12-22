@@ -20,7 +20,7 @@ try{
   assert.equal(await page.locator("#sessionEmail").textContent(),"conta@example.invalid");
   assert.match(await page.locator("#sessionScopeList").textContent(),/Escola fictícia · Administrador institucional/);
   assert.equal(await page.locator("#sessionIdentity").isVisible(),true);
-  assert.equal(await page.locator(".module-link").count(),15);
+  assert.equal(await page.locator(".module-link").count(),16);
   assert.equal(await page.locator(".group").count(),4);
   assert.equal(await page.locator("#accessPanel").isVisible(),false);
   assert.equal(await page.locator(".more").getAttribute("open"),null);
