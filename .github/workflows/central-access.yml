@@ -42,6 +42,7 @@ jobs:
           node tests/administrative-scope-ui.mjs
           node tests/editorial-navigation.mjs
           node tests/editorial-layout.mjs
+          node tests/editorial-flow-ui.mjs
           node tests/diary-layout.mjs
           node tests/agenda-performance-ui.mjs
           node tests/institutional-guides-layout.mjs
