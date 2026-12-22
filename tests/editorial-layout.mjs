@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']}:{})});
 const root="http://127.0.0.1:8080/editorial-central/";
 const school="school",assignment={id:"a",grade:"5º ano",classroom:"A",subject:"Ciências"},content={classContent:"Algoritmos",classActivity:"Sequências",homeActivity:""};
 const draft={id:"draft-1",assignment_id:"a",grade:assignment.grade,classroom:"A",subject:"Ciências",agenda_date:"2027-03-01",status:"draft",content},approved={...draft,id:"approved-1",status:"approved",review_content:content},submitted={...draft,id:"submitted-1",subject:"Matemática",status:"submitted"};

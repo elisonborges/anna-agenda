@@ -9,7 +9,7 @@ function pack(inst){
  const meta=Buffer.from(JSON.stringify({format:1,kind:"agenda-year",scope:{institution_id:inst,academic_year:2027},bytes:raw.length,sha256:createHash("sha256").update(raw).digest("hex")}));
  const n=Buffer.alloc(4);n.writeUInt32BE(meta.length);const nonce=randomBytes(12),head=Buffer.concat([Buffer.from("ANNA-BACKUP-1\n"),nonce]),c=createCipheriv("aes-256-gcm",key,nonce);c.setAAD(head);return Buffer.concat([head,c.update(Buffer.concat([n,meta,raw])),c.final(),c.getAuthTag()]);
 }
-const browser=await chromium.launch({headless:true}),base="http://127.0.0.1:8080";
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']}:{})}),base="http://127.0.0.1:8080";
 try{for(const width of [1280,360]){
  const page=await browser.newPage({viewport:{width,height:850}}),errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.route("https://**/*",async route=>{const u=new URL(route.request().url()),headers={"access-control-allow-origin":base,"access-control-allow-credentials":"true","access-control-allow-headers":"authorization"};if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});const d=u.pathname.endsWith("/token")?{token:"fake"}:u.pathname.endsWith("/study-guides")?{institutions:[{institution_id:A,name:"Escola A",role:"institution_admin"},{institution_id:B,name:"Escola B",role:"institution_admin"},{institution_id:"teacher-only",name:"Escola C",role:"teacher"}]}:null;if(!d)return route.abort();return route.fulfill({status:200,headers,contentType:"application/json",body:JSON.stringify(d)})});

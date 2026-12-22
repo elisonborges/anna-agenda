@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-const browser=await chromium.launch({headless:true}),base="http://127.0.0.1:8080",scope="school";
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']}:{})}),base="http://127.0.0.1:8080",scope="school";
 async function setup(width,manager=true,query="",institution=true){
  const page=await browser.newPage({viewport:{width,height:850}}),errors=[],writes=[];
  page.on("pageerror",e=>errors.push(e.message));

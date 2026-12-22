@@ -26,4 +26,4 @@ async function load(){if(busy)return;busy=true;const picker=$("institution"),pre
  $("adminLink").hidden=!(access.is_master||grants.some(i=>managerRoles.includes(i.role)));$("workspace").hidden=false;render();say("Acesso docente confirmado.");
  }catch(e){say(e.message||"Não foi possível consultar o acesso.",true);if($("loginLink").hidden&&$("otherProfile").hidden){$("loginLink").hidden=false}}finally{busy=false;$("refresh").disabled=false}}
 $("institution").onchange=render;$("refresh").onclick=load;await load();
-</script></body></html>
+</script><script type="module" src="../assets/agenda-shell.js"></script></body></html>

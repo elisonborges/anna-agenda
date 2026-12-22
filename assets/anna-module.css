@@ -18,3 +18,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:480px){header.anna-top{padding:9px 16px;gap:10px}.brand img{width:43px;height:43px}.brand b{font-size:22px}.anna-back{padding:8px 11px}main{padding:20px 14px}.card,.panel{padding:15px}main>h1,.editor>h1{font-size:25px}.actions button{flex:1 1 auto}}
 }
 @media print{.anna-top,.page-footer,#authGate{display:none!important}}
+
+/* Etapa 1: ações compactas de sessão, sem alterar conteúdo operacional. */
+@media screen{
+.agenda-shell-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+header.anna-top .agenda-logout{margin:0;background:transparent;color:white;border:1px solid #7897ba;min-height:38px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+header.anna-top .agenda-logout:hover{background:#20486f}
+.agenda-logout-notice{flex-basis:100%;font-size:12px;margin:0;color:#fff3d1}
+.agenda-access-main{max-width:660px;margin:18px auto;padding:14px 20px 24px}
+.agenda-access-card{background:#fff;border:1px solid #dce7f2;border-radius:16px;padding:22px}
+.agenda-access-card h1{font-size:clamp(23px,5vw,30px);margin:6px 0 10px}
+.agenda-access-card p{line-height:1.5}
+.agenda-access-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.agenda-access-actions a,.agenda-access-actions button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;font-weight:700;min-height:42px;border-radius:9px;padding:8px 13px;border:1px solid #cbd9e9}
+.agenda-entry-primary{background:#086cf3;color:white!important}
+.agenda-entry-secondary{color:#1458aa;background:#eef6ff}
+.agenda-access-actions button{color:#164a85;background:#eef6ff;cursor:pointer}
+.agenda-access-note{font-size:13px;color:#526981}
+.agenda-access-card [hidden]{display:none!important}
+@media(max-width:480px){header.anna-top .agenda-shell-actions{gap:6px}.agenda-access-card{padding:16px}.agenda-access-actions a,.agenda-access-actions button{flex:1 1 150px}}
+}
