@@ -1,7 +1,7 @@
 import {editorialPdf} from "./editorial-pdf.js";
 const date=v=>String(v??"").slice(0,10);
 export const formatDate=v=>date(v).split("-").reverse().join("/");
-export const states={missing:"Sem registro",unconfirmed:"Sem confirmação",partial:"Quantidade inferior à prevista",extra:"Quantidade superior à prevista",unplanned:"Registro sem previsão",complete:"Completa",future:"Futura",no_class:"Sem aula prevista"};
+export const states={missing:"Sem registro",unconfirmed:"Sem confirmação",partial:"Quantidade inferior à prevista",extra:"Quantidade superior à prevista",unplanned:"Registro sem previsão",changed:"Agenda alterada após confirmação",complete:"Completa",future:"Futura",no_class:"Sem aula prevista"};
 export function periodBounds(year,mode,index=1){
  const y=Number(year),n=Number(index),months={monthly:1,bimonthly:2,semester:6,annual:12}[mode];
  if(!Number.isInteger(y)||y<2027||y>2100||!months||!Number.isInteger(n)||n<1||n>12/months)throw Error("Período inválido.");
@@ -14,9 +14,9 @@ export function buildDiaryReport(diary,calendar,period){
  const {start,end}=period,inside=v=>date(v)>=start&&date(v)<=end;
  const entries=diary.entries.filter(x=>inside(x.agenda_date)),confirmed=entries.filter(x=>x.confirmed_at).map(e=>({date:date(e.agenda_date),lessons:Number(e.lesson_count),content:String(e.taught_content??"")+(e.curriculum_items?.length?"\n\nCurrículo trabalhado:\n"+e.curriculum_items.map(p=>p.content.object+" — "+p.content.skills.map(h=>h.framework+" "+h.code+": "+h.description).join("; ")).join("\n"):""),changed:!!e.source_changed})).sort((a,b)=>a.date.localeCompare(b.date));
  const configured=calendar.plan?.configured===true,plan=configured?calendar.plan.rows.filter(r=>inside(r.date)):[];
- const pending=plan.filter(r=>["missing","unconfirmed","partial","extra","unplanned"].includes(r.status)).map(r=>({date:date(r.date),status:states[r.status],planned:r.planned,confirmed:r.confirmed,reason:r.reason||""}));
+ const pending=plan.filter(r=>["missing","unconfirmed","partial","extra","unplanned","changed"].includes(r.status)).map(r=>({date:date(r.date),status:states[r.status],planned:r.planned,confirmed:r.confirmed,reason:r.reason||""}));
  const tracked=new Set(pending.map(r=>r.date));
- for(const e of entries)if(!e.confirmed_at&&!tracked.has(date(e.agenda_date))&&date(e.agenda_date)<=calendar.today)pending.push({date:date(e.agenda_date),status:"Sem confirmação",planned:null,confirmed:0,reason:""});
+ for(const e of entries){const day=date(e.agenda_date);if(day>calendar.today)continue;if(!e.confirmed_at&&!tracked.has(day))pending.push({date:day,status:"Sem confirmação",planned:null,confirmed:0,reason:""});else if(e.confirmed_at&&e.source_changed){const prior=pending.find(x=>x.date===day);if(prior&&prior.status!==states.changed)prior.reason=[prior.reason,states.changed].filter(Boolean).join(" · ");else if(!prior)pending.push({date:day,status:states.changed,planned:null,confirmed:Number(e.lesson_count),reason:""});}}
  pending.sort((a,b)=>a.date.localeCompare(b.date));
  const s=diary.selected,metadata=["Ano letivo: "+diary.year,"Período: "+formatDate(start)+" a "+formatDate(end),"Professor: "+s.teacher_name,"Série/turma: "+[s.grade,s.classroom].filter(Boolean).join(" · "),"Disciplina: "+s.subject,"Emissão: "+formatDate(calendar.today)];
  const total=confirmed.reduce((n,e)=>n+e.lessons,0);

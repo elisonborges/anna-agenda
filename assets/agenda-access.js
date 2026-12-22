@@ -58,3 +58,11 @@ export async function signOutCentral(){
  const remaining=await auth.getSession();
  if(remaining?.error||sessionUser(remaining))throw Error('Sessão não confirmada como encerrada.');
 }
+
+// An explicit institution in an internal link is a constraint, not a hint.
+// Never silently operate in another school if access was revoked.
+export function selectRequestedInstitution(picker,requested){
+ if(requested){if(!Array.from(picker.options).some(o=>o.value===requested))throw Error("Instituição não autorizada. Volte ao seu ambiente e selecione uma instituição disponível.");picker.value=requested;}
+ if(!picker.value)throw Error("Nenhuma instituição autorizada.");
+ return picker.value;
+}
