@@ -28,6 +28,7 @@ export function destination(access,requested){
   if(master||eligible.length)return editorialDestination(selected?.institution_id||'');
  }
  if(master||institutions.some(i=>managers.has(i.role)))return 'administracao/';
+ if(institutions.some(i=>i.role==='reviewer'))return 'revisora/';
  if(institutions.some(i=>i.role==='teacher'))return 'minha-agenda/';
  if(institutions.some(i=>i.role==='technician'))return 'reprografia/';
  return null;

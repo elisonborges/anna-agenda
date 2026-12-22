@@ -8,6 +8,8 @@ test('default role routes and fail closed',()=>{
  for(const role of ['institution_admin','manager','coordinator','coordenacao','coordenador']) assert.equal(destination(access([institution('one',role)])),'administracao/');
  assert.equal(destination(access([institution('one','teacher')])),'minha-agenda/');
  assert.equal(destination(access([institution('one','technician')])),'reprografia/');
+ assert.equal(destination(access([institution('one','reviewer')])),'revisora/');
+ assert.equal(destination(access([institution('one','reviewer'),institution('two','teacher')])),'revisora/');
  assert.equal(destination(access([institution('one','technician'),institution('two','teacher')])),'minha-agenda/');
  assert.equal(destination(access([institution('one','guest')])),null);
  assert.equal(destination({authorized:false,is_master:true}),null);
