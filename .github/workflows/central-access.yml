@@ -17,7 +17,7 @@ jobs:
           node-version: '22'
       - name: Contratos e rotas legadas
         run: |
-          node --test tests/central-access.test.mjs tests/agenda-links.test.mjs
+          node --test tests/central-access.test.mjs tests/agenda-links.test.mjs tests/agenda-date.test.mjs
           if git grep -Ei 'ep-broad-sound|ep-lingering-breeze|/sign-up/email|/sign-in/email|request-password-reset|PRÉVIA PÚBLICA' -- '*.html'; then
             echo "Acesso legado publicado"; exit 1
           fi

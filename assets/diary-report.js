@@ -1,6 +1,7 @@
 import {editorialPdf} from "./editorial-pdf.js";
+import {formatDateBR} from "./agenda-date.js";
 const date=v=>String(v??"").slice(0,10);
-export const formatDate=v=>date(v).split("-").reverse().join("/");
+export const formatDate=formatDateBR;
 export const states={missing:"Sem registro",unconfirmed:"Sem confirmação",partial:"Quantidade inferior à prevista",extra:"Quantidade superior à prevista",unplanned:"Registro sem previsão",changed:"Agenda alterada após confirmação",complete:"Completa",future:"Futura",no_class:"Sem aula prevista"};
 export function periodBounds(year,mode,index=1){
  const y=Number(year),n=Number(index),months={monthly:1,bimonthly:2,semester:6,annual:12}[mode];

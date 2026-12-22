@@ -13,8 +13,8 @@ async function setup(width,role='reviewer',scope='a'){
   else if(u.pathname.endsWith('/access'))data={authorized:true,institutions:[{institution_id:'a',institution_name:'Escola A',role},{institution_id:'b',institution_name:'Escola B',role:'reviewer'}].filter(x=>scope==='mixed'||x.institution_id==='a')};
   else if(u.pathname.endsWith('/reviewer')){
    assert.equal(u.searchParams.get('institution_id'),'a');calls.push({method,params:u.searchParams.toString(),body:method==='GET'?null:r.request().postDataJSON()});
-   if(method==='GET'&&u.searchParams.has('id'))data={id:'doc',kind:'daily',title:'Ciências',context:'5º A',version,original:{classContent:'Os aluno leem.',classActivity:'Página 2',homeActivity:''}};
-   else if(method==='GET')data={items:status==='submitted'?[{id:'doc',kind:'daily',title:'Ciências',context:'5º A'}]:[],has_more:false,ai_available:true};
+   if(method==='GET'&&u.searchParams.has('id'))data={id:'doc',kind:'daily',title:'Ciências',context:'5º A · 2027-03-15',version,original:{classContent:'Os aluno leem.',classActivity:'Página 2',homeActivity:''}};
+   else if(method==='GET')data={items:status==='submitted'?[{id:'doc',kind:'daily',title:'Ciências',context:'5º A · 2027-03-15'}]:[],has_more:false,ai_available:true};
    else if(method==='POST'){assert.equal(calls.at(-1).body.consent,true);data={suggestion:{classContent:'Os alunos leem.',classActivity:'Página 2',homeActivity:''},requires_human_review:true}}
    else{const b=calls.at(-1).body;assert.equal(b.version,version);assert.equal(b.action,'approve');assert.equal(b.content.classContent,'Os alunos leem.');assert.match(b.note,/IA aceita sem edição/);status='approved';data={saved:true}}
   }else return r.abort();
@@ -26,7 +26,7 @@ try{
  for(const width of [360,1280]){
   const {page,calls,errors}=await setup(width);
   await page.goto(root+'/');await page.waitForURL('**/revisora/');await page.getByText('Selecione um documento enviado à revisão.').waitFor();
-  assert.equal(await page.locator('#adminLink').isVisible(),false);assert.equal(await page.locator('#printLink').isVisible(),false);
+  assert.match(await page.locator('#items').textContent(),/15\/03\/2027/);assert.equal(await page.locator('#adminLink').isVisible(),false);assert.equal(await page.locator('#printLink').isVisible(),false);
   await page.getByRole('button',{name:/Agenda diária · Ciências/}).click();await page.locator('#edit-classContent').waitFor();assert.equal(await page.locator('#edit-classContent').inputValue(),'Os aluno leem.');
   await page.getByRole('button',{name:'Solicitar revisão por IA'}).click();await page.getByRole('button',{name:'Aceitar sugestão sem editar'}).waitFor();assert.equal(calls.filter(x=>x.method==='PATCH').length,0);
   await page.locator('#edit-classContent').fill('Ajuste humano');await page.getByRole('button',{name:'Aprovar revisão humana'}).waitFor();
