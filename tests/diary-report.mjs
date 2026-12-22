@@ -9,7 +9,7 @@ assert.deepEqual(periodBounds(2027,"bimonthly",6),{start:"2027-11-01",end:"2027-
 assert.throws(()=>periodBounds(2026,"annual"));
 const r=buildDiaryReport(diary,calendar,periodBounds(2028,"monthly",2));
 assert.equal(r.entries.length,2);assert.equal(r.pending.length,3);assert.ok(r.summary.includes("Aulas confirmadas: 3"));assert.ok(r.summary.includes("Aulas previstas no período: 8"));assert.ok(r.summary.includes("Aulas previstas até a emissão: 6"));assert.ok(!JSON.stringify(r).includes("NÃO EXPORTAR RASCUNHO"));assert.throws(()=>buildDiaryReport(diary,{...calendar,selected:{id:"other"}},r.period));
-const noPlan=buildDiaryReport(diary,{...calendar,plan:{configured:false}},r.period);assert.equal(noPlan.pending.length,1);assert.ok(noPlan.summary.some(s=>s.includes("não configurado")));
+const noPlan=buildDiaryReport(diary,{...calendar,plan:{configured:false}},r.period);assert.equal(noPlan.pending.length,2);assert.ok(noPlan.pending.some(x=>x.status==="Agenda alterada após confirmação"));assert.ok(noPlan.summary.some(s=>s.includes("não configurado")));
 mkdirSync("test-output",{recursive:true});writeFileSync("test-output/diario.pdf",diaryPdf(r));writeFileSync("test-output/diario.docx",diaryDocx(r));writeFileSync("test-output/diario.xlsx",diaryXlsx(r));
 const long={...r,entries:Array.from({length:366},(_,i)=>({date:"2028-02-01",lessons:1,content:"Conteúdo detalhado ".repeat(45)+i,changed:false}))};writeFileSync("test-output/longo.pdf",diaryPdf(long));
 assert.throws(()=>diaryPdf({...r,entries:[{date:"2028-02-01",lessons:1,content:"🧪"}]}));
