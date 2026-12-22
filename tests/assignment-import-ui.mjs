@@ -9,7 +9,7 @@ try{
  if(method==="OPTIONS")return route.fulfill({status:204,headers});
  let body;
  if(u.pathname.endsWith("/token"))body={token:"test-token"};
- else if(u.pathname.endsWith("/study-guides"))body={institutions:grants};
+ else if(u.pathname.endsWith("/access"))body={authorized:true,institutions:grants};
  else if(u.pathname.endsWith("/assignment-import")){const b=route.request().postDataJSON();writes.push({inst:u.searchParams.get("institution_id"),...b});if(b.action==="preview"){const rows=b.rows.map((r,i)=>({...r,line:i+2,teacher_name:"Professor fictício",result:r.email.includes("blocked")?"teacher_unavailable":"new"}));body={ok:true,rows,new_count:rows.filter(x=>x.result==="new").length,existing_count:0,blocked_count:rows.filter(x=>x.result!=="new").length}}
  else {assert.equal(b.confirmed,true);assert.equal(b.snapshot.length,b.rows.length);body={ok:true,created:b.rows.length,skipped:0,batch_id:"lote-teste"}}}
  else return route.abort();

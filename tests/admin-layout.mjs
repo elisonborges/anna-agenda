@@ -39,6 +39,9 @@ try{
   await page.locator("#instituicao").selectOption("mock-id");
   await page.getByText("Professor fictício",{exact:true}).waitFor();
   assert.equal(await page.locator("#saveAccess").isEnabled(),true);
+  assert.match(await page.locator("#centralUsers").getAttribute("href"),/gestao-usuarios.html\?institution_id=mock-id/);
+  assert.match(await page.locator("#bulkAssignments").getAttribute("href"),/institution_id=mock-id/);
+  assert.match(await page.locator("#manualAssignments").getAttribute("href"),/view=assignments&institution_id=mock-id/);
   assert.equal(await page.locator("#instituicao").inputValue(),"mock-id");
   assert.equal(await page.getByRole("button",{name:"Revogar Agenda"}).count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -74,6 +77,7 @@ try{
  if(master){assert.match(await page.locator("#sessionScopeNote").textContent(),/acesso global/);assert.equal(await page.locator("#sessionScopeList details").getAttribute("open"),null)}
  else assert.match(await page.locator("#sessionScopeList").textContent(),/Coordenação/);
  await page.locator("#tabAccess").click();assert.equal(await page.locator("#instituicao").inputValue(),"");assert.equal(await page.locator("#saveAccess").isDisabled(),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ if(!master){await page.locator("#instituicao").selectOption("b");assert.equal(await page.locator(".admin-grid").isVisible(),false);assert.match(await page.locator("#peopleHint").textContent(),/coordenação não gerencia/);}
  await page.close();console.log("Identificação de múltiplas instituições e escopo Master:",master);
  }
  for(const [mode,width] of [["success",1280],["success",360],["error",360],["still-active",360]]){
