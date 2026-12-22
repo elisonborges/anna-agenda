@@ -17,9 +17,9 @@ test('return only to approved editorial scope, no route injection',()=>{
  assert.deepEqual(readReturn(new URLSearchParams('next=https://evil.invalid')),null);
  assert.deepEqual(readReturn(new URLSearchParams('return=editorial&institution_id=one')),{view:'editorial',institution:'one'});
  assert.equal(destination(access([institution('one','teacher')]),{view:'editorial',institution:'one'}),'editorial-central/?institution_id=one');
- assert.equal(destination(access([institution('one','teacher')]),{view:'editorial',institution:'unauthorized'}),'editorial-central/');
- assert.equal(destination(access([institution('one','technician')]),{view:'editorial',institution:'one'}),'reprografia/');
- assert.equal(destination(access([],true),{view:'editorial',institution:'https://evil.invalid'}),'editorial-central/');
+ assert.throws(()=>destination(access([institution('one','teacher')]),{view:'editorial',institution:'unauthorized'}),/Instituição não autorizada/);
+ assert.throws(()=>destination(access([institution('one','technician')]),{view:'editorial',institution:'one'}),/Instituição não autorizada/);
+ assert.throws(()=>destination(access([],true),{view:'editorial',institution:'https://evil.invalid'}),/Instituição não autorizada/);
  assert.equal(destination(access([institution('one','teacher')]),{view:'https://evil.invalid'}),'minha-agenda/');
 });
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});

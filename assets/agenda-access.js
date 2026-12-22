@@ -24,6 +24,7 @@ export function destination(access,requested){
  if(requested?.view==='editorial'){
   const eligible=institutions.filter(i=>managers.has(i.role)||i.role==='teacher');
   const selected=eligible.find(i=>i.institution_id===requested.institution);
+  if(requested.institution&&!selected)throw Error('Instituição não autorizada para o ambiente editorial. Volte ao Portal ou acesse seu ambiente habitual.');
   if(master||eligible.length)return editorialDestination(selected?.institution_id||'');
  }
  if(master||institutions.some(i=>managers.has(i.role)))return 'administracao/';
