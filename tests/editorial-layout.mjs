@@ -12,7 +12,7 @@ async function setup(width,manager,empty=false){
  if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
  const p=u.pathname,method=route.request().method();let body;
  if(p.endsWith("/token"))body={token:"test-token"};
- else if(p.endsWith("/study-guides"))body={institutions:[{institution_id:school,name:"Escola fictícia"}]};
+ else if(p.endsWith("/access"))body={authorized:true,institutions:[{institution_id:school,institution_name:"Escola fictícia",role:manager?"manager":"teacher"}]};
  else if(p.endsWith("/daily-entries/compile"))body={institution:"Escola fictícia",grade:"5º ano",classroom:"A",day:"2027-03-01",entries:[{id:"approved-1",subject:"Ciências",content}],pending:0};
  else if(p.endsWith("/daily-entries")&&method==="GET")body={manager,assignments:empty?[]:[assignment],entries:empty?[]:manager?[draft,approved,submitted]:[draft,approved]};
  else if(p.endsWith("/print-jobs")&&method==="GET")body={jobs:[]};
