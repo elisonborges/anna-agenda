@@ -9,9 +9,10 @@ async function setup(grants,width=1280,authenticated=true,is_master=false){
  const u=new URL(route.request().url()),headers={"access-control-allow-origin":root,"access-control-allow-credentials":"true","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"GET,POST,OPTIONS"};
  if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
  let body,status=200;
- if(u.pathname.endsWith("/get-session"))body=authenticated?{user:{id:"mock"}}:null;
+ if(u.pathname.endsWith("/get-session"))body=authenticated?{user:{id:"mock",name:"Docente fictício"}}:null;
  else if(u.pathname.endsWith("/token")){body=authenticated?{token:"mock-token"}:{error:"sem sessão"};status=authenticated?200:401}
  else if(u.pathname.endsWith("/access"))body={authorized:authenticated,is_master,institutions:grants};
+ else if(u.pathname.endsWith("/my-assignments")){const id=u.searchParams.get("institution_id");body={institution:{id},assignments:id==="school-a"?[{academic_year:2027,grade:"5º",classroom:"A",subject:"Ciências"}]:[]};}
  else return route.abort();
  return route.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(body)});
  });
@@ -24,7 +25,7 @@ try{
   assert.equal(await page.locator(".module").count(),8);
   assert.equal(await page.locator("#institution option").count(),2);
   assert.equal(await page.locator("#adminLink").isVisible(),false);
-  await page.locator("#institution").selectOption("school-b");
+  await page.getByText("2027 · 5º / A · Ciências",{exact:true}).waitFor();assert.match(await page.locator("#identity").textContent(),/Docente fictício/);await page.locator("#institution").selectOption("school-b");await page.getByText("Nenhuma atribuição ativa.",{exact:false}).waitFor();assert.equal(await page.locator("#assignmentList li").count(),0);
   for(const href of await page.locator(".module").evaluateAll(a=>a.map(x=>x.href))){const u=new URL(href);assert.equal(u.origin,root);assert.equal(u.searchParams.get("institution_id"),"school-b");assert.equal(u.searchParams.get("from"),"teacher");assert.ok(!u.pathname.includes("administracao"))}
   assert.match(await page.getByRole("link",{name:/Agenda diária/}).getAttribute("href"),/view=editor/);
   await page.locator("#refresh").click();await page.locator("#workspace").waitFor();assert.equal(await page.locator("#institution").inputValue(),"school-b");

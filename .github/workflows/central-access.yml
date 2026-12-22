@@ -39,6 +39,7 @@ jobs:
           node tests/central-access-ui.mjs
           node tests/teacher-home.mjs
           node tests/admin-layout.mjs
+          node tests/administrative-scope-ui.mjs
           node tests/editorial-navigation.mjs
           node tests/editorial-layout.mjs
           node tests/diary-layout.mjs
