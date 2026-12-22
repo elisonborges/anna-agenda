@@ -51,5 +51,6 @@ try{
  assert.equal(calls.every(x=>!x[1].includes('lingering-breeze')&&!x[1].includes('broad-sound')),true);
  await page.close();
  const t=await setup(390,'allowed');await t.page.goto(base+'/login.html?return=editorial&institution_id=school');await t.page.waitForURL('**/editorial-central/?institution_id=school');await t.page.locator('#agendaSignOut').waitFor();await t.page.locator('#agendaSignOut').click();await t.page.waitForURL('https://annaone.com.br/app/login-neon.html?signed_out=1');await t.page.close();
+ const wrong=await setup(390,'allowed');await wrong.page.goto(base+'/login.html?return=editorial&institution_id=other');await wrong.page.getByText('Instituição não autorizada para o ambiente editorial.',{exact:false}).waitFor();assert.equal(new URL(wrong.page.url()).pathname,'/login.html');assert.ok(wrong.calls.every(c=>!c[2].endsWith('/daily-entries')));await wrong.page.getByRole('link',{name:'Acessar meu ambiente'}).click();await wrong.page.waitForURL('**/minha-agenda/');await wrong.page.close();
  console.log('Gateway, rotas legadas, autorização, retorno e saída: aprovados.');
 }finally{await browser.close()}

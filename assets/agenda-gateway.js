@@ -22,7 +22,7 @@ async function check(){
    $('status').textContent='Sua conta não possui acesso ativo ao AnnA Agenda. Solicite a liberação à administração da sua instituição.';
    $('switchAccount').hidden=false;
   }
- }catch(e){$('status').textContent=e.message||'Não foi possível validar o acesso. Tente novamente.'}
+ }catch(e){$('status').textContent=e.message||'Não foi possível validar o acesso. Tente novamente.';if(requested&&e.message.startsWith('Instituição não autorizada')){clearStored();$('anna-back-link').href='./';$('anna-back-link').textContent='Acessar meu ambiente';}}
  finally{$('retry').disabled=false;$('controls').hidden=false}
 }
 $('retry').addEventListener('click',check);
