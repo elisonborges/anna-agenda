@@ -43,7 +43,7 @@ try{
   await page.locator('#planRows tr').filter({hasText:'Sem registro'}).getByRole('link').click();await page.locator('#annualPlan').waitFor();await page.waitForFunction(()=>document.getElementById('manualDate').value==='2027-03-16');
   role='manager';await page.goto(base+'/pendencias/?institution_id='+school.id);
   const c=page.locator('#tasks article').filter({hasText:'Fechamento do Diário'}).getByRole('link');await c.waitFor();assert.match(await c.getAttribute('href'),/mode=bimonthly&index=2/);await c.click();await page.locator('#state').getByText('Encaminhado',{exact:false}).waitFor();await page.locator('#confirmed').check();await page.getByRole('button',{name:'Aprovar e fechar'}).click();await page.getByText('Fechado · versão 1').waitFor();assert.equal(await page.getByRole('button',{name:'Baixar XLSX'}).count(),1);
-  for(const path of ['diario-classe','calendario-letivo','diario-fechamento','diario-relatorios','diario-curriculo','diario-assistente','diario-integracoes']){
+  for(const path of ['diario-classe','calendario-letivo','diario-fechamento','diario-relatorios','diario-curriculo','diario-assistente','diario-integracoes','pendencias']){
    const n=calls.length;await page.goto(base+'/'+path+'/?institution_id=outside&year=2027&assignment_id=assign-a');await page.getByText('Instituição não autorizada.',{exact:false}).waitFor();assert.equal(calls.length,n,path+' não pode consultar outra escola');
   }
   assert.deepEqual(errors,[]);console.log('Diário integrado: pendências, calendário, fechamento e isolamento',width);await page.close();
