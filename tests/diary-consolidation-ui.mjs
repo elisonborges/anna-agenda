@@ -17,7 +17,7 @@ try{
     calls.push({p,method,...Object.fromEntries(u.searchParams)});assert.equal(u.searchParams.get('institution_id'),school.id);
     if(p.endsWith('/pending-tasks'))d={role,total:2,counts:{diary_changed:1,diary_closure:1},tasks:[{id:entry.entry_id,kind:'diary',category:'diary_changed',title:'Ciências',detail:'5º A',target:{...target,entry_id:entry.entry_id}},{id:'closure-a',kind:'diary_closure',category:'diary_closure',title:'Ciências',detail:'Março a abril',target:{...target,period_start:'2027-03-01',period_end:'2027-04-30'}}],pagination:{offset:0,limit:30,has_more:false}};
     else if(p.endsWith('/notifications'))d={notifications:[]};
-    else if(p.endsWith('/class-diary'))d={institution:school,year:2027,assignments:[assignment],selected:u.searchParams.has('assignment_id')?assignment:null,entries:u.searchParams.has('assignment_id')?[entry]:[]};
+    else if(p.endsWith('/class-diary'))d={institution:school,year:2027,assignments:[assignment],selected:u.searchParams.has('assignment_id')?assignment:null,entries:u.searchParams.has('assignment_id')?[entry]:[],...(u.searchParams.get('compact')==='1'?{compact:true}:{})};
     else if(p.endsWith('/calendar')){
      const selected=u.searchParams.has('assignment_id')?assignment:null;
      const plan={configured:!!selected,totals,rows:[{date:'2027-03-15',planned:1,confirmed:1,expected_minutes:50,source_changed:true,status:'changed',slots:[{start:'07:00',end:'07:50'}]},{date:'2027-03-16',planned:1,confirmed:0,expected_minutes:50,status:'missing',slots:[]}]};
@@ -38,6 +38,7 @@ try{
   await page.locator('#annualPlan').waitFor();await page.getByText('Indicadores do ano inteiro, independentes do filtro mensal abaixo.').waitFor();
   assert.match(await page.locator('#planMetrics').textContent(),/Datas sem lançamento/);
   assert.equal(await page.locator('[data-entry-id="entry-a"] details').getAttribute('open'),'');
+  const planCalls=calls.filter(x=>x.summary==='1').length;await page.locator('#diaryMonth').selectOption('03');await page.getByText('Diário atualizado.',{exact:true}).waitFor();assert.equal(calls.filter(x=>x.summary==='1').length,planCalls);assert.ok(calls.some(x=>x.compact==='1'));
   await page.locator('#planLink').click();await page.locator('#planPanel').waitFor();
   await page.locator('#filter').selectOption('pending');await page.getByText('Agenda alterada após confirmação',{exact:false}).last().waitFor();
   await page.locator('#planRows tr').filter({hasText:'Sem registro'}).getByRole('link').click();await page.locator('#annualPlan').waitFor();await page.waitForFunction(()=>document.getElementById('manualDate').value==='2027-03-16');
